@@ -1,0 +1,274 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>برای مبینا</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    background: radial-gradient(circle at center, #291018, #080808 75%);
+    font-family: Tahoma, sans-serif;
+    color: white;
+}
+
+.card {
+    width: 100%;
+    max-width: 430px;
+    padding: 42px 25px;
+    text-align: center;
+    background: rgba(25,18,20,.96);
+    border: 1px solid #61202b;
+    border-radius: 22px;
+    box-shadow: 0 0 55px #a51e3525;
+}
+
+h1 {
+    font-size: 27px;
+    color: #ff5268;
+    margin-bottom: 30px;
+}
+
+#message {
+    font-size: 16px;
+    line-height: 2.3;
+    min-height: 110px;
+    transition: opacity .25s;
+    color: #eeeeee;
+}
+
+.buttons {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 25px;
+    min-height: 125px;
+}
+
+button {
+    width: 100%;
+    padding: 16px;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.yes {
+    background: #a51e35;
+    color: white;
+    z-index: 2;
+}
+
+.no {
+    background: #292326;
+    color: #ddd;
+    border: 1px solid #49343a;
+}
+
+.counter {
+    margin-top: 18px;
+    color: #777;
+    font-size: 12px;
+}
+
+.no.running {
+    width: 145px;
+    position: absolute;
+    z-index: 5;
+    transition: left .15s, top .15s;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+<h1>ببخشید مبینا</h1>
+
+<p id="message">
+میشه منو ببخشی؟ واقعاً ازت معذرت می‌خوام.
+</p>
+
+<div class="buttons" id="buttons">
+
+<button class="yes" onclick="forgive()">
+می‌بخشمت
+</button>
+
+<button class="no" id="noButton" onclick="notForgive()">
+نمی‌بخشمت
+</button>
+
+</div>
+
+<div class="counter" id="counter"></div>
+
+</div>
+
+<script>
+
+const messages = [
+"مبینا، میشه این دفعه از دلت دربیارم؟",
+"واقعاً قصدم ناراحت کردنت نبود.",
+"یه فرصت کوچولو بهم بده.",
+"می‌دونم هنوز ناراحتی، حق داری.",
+"قول میدم جبران کنم.",
+"این همه اصرار رو نمی‌بینی؟",
+"مبینا، یه لبخند کوچولو چی میشه؟",
+"باشه قبول، اشتباه کردم.",
+"ولی یه فرصت دوباره حقمه.",
+"هنوز امیدمو از دست ندادم.",
+"میشه یکم به حرفام فکر کنی؟",
+"من هنوز منتظر اون یه کلمه‌ام.",
+"اینقدر سخت نگیر، قول میدم بهتر بشم.",
+"ببین چقدر دارم تلاش می‌کنم!",
+"یه بار دیگه امتحان کن.",
+"مبینا، آشتی کنیم تموم شه بره؟",
+"دیگه چی بگم که باور کنی؟",
+"من واقعاً ازت معذرت می‌خوام.",
+"این همه متن نوشتم هنوز قبول نکردی؟",
+"یه فرصت دیگه، فقط همین.",
+"باشه، این یکی رو جدی‌تر میگم.",
+"می‌دونم بخشیدن آسون نیست.",
+"من هنوز منتظر جواب خوبتم.",
+"قول میدم حرفم فقط حرف نباشه.",
+"مبینا، دلم می‌خواد دوباره خوب باشیم.",
+"یه بار دیگه به من فرصت بده.",
+"دیگه دارم کم میارم از بس درخواست کردم!",
+"هنوزم نمی‌بخشی؟",
+"باشه، آخرین تلاش من!",
+"لطفاً این دفعه جواب مثبت بده.",
+"خب دیگه واقعاً حرفی نمونده!",
+"مبینا، تو برنده شدی!",
+"من هنوز تسلیم نشدم!",
+"این دکمه هم از من ناامید شده!",
+"یه ذره مهربونی کن.",
+"ببین چقدر منتظر بخشیدنت هستم.",
+"فکر کنم باید یه نامه عذرخواهی بنویسم!",
+"هنوزم جواب نه؟",
+"باشه، خودت می‌دونی، ولی من متأسفم.",
+"آخرش امیدوارم با هم بخندیم به این ماجرا.",
+"یه بار دیگه ازت خواهش می‌کنم.",
+"مبینا، دلم می‌خواد همه چی درست بشه.",
+"این دیگه آخرین درخواست نیست، ولی جدیه!",
+"فقط یه فرصت برای جبران.",
+"هنوز منتظرم نظرت عوض بشه.",
+"میشه این دفعه مهربون‌تر باشی؟",
+"من واقعاً دلم نمی‌خواد ناراحت بمونی.",
+"یه آشتی کوچولو چطوره؟",
+"باشه، من همچنان منتظر می‌مونم.",
+"مبینا، بالاخره یه روز می‌بخشی دیگه؟"
+];
+
+let count = 0;
+let running = false;
+let shuffledMessages = [];
+
+const noButton = document.getElementById("noButton");
+const area = document.getElementById("buttons");
+
+function shuffleMessages() {
+    shuffledMessages = [...messages];
+
+    for (let i = shuffledMessages.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffledMessages[i], shuffledMessages[j]] =
+        [shuffledMessages[j], shuffledMessages[i]];
+    }
+}
+
+shuffleMessages();
+
+function notForgive() {
+
+    if (running) return;
+
+    const message = document.getElementById("message");
+
+    message.style.opacity = "0";
+
+    setTimeout(() => {
+
+        message.textContent = shuffledMessages[count];
+        message.style.opacity = "1";
+
+        count++;
+
+        document.getElementById("counter").textContent =
+        count + " بار تلاش برای بخشیده شدن";
+
+        if (count >= 30) {
+            startEscape();
+        }
+
+    }, 200);
+}
+
+function startEscape() {
+
+    running = true;
+
+    noButton.classList.add("running");
+
+    document.getElementById("message").textContent =
+    "فکر کنم دکمه هم دیگه نمی‌خواد جواب منفی بده!";
+
+    moveButton();
+}
+
+function moveButton() {
+
+    const maxX = area.clientWidth - noButton.offsetWidth;
+    const maxY = area.clientHeight - noButton.offsetHeight;
+
+    const x = Math.random() * Math.max(0, maxX);
+    const y = Math.random() * Math.max(0, maxY);
+
+    noButton.style.left = x + "px";
+    noButton.style.top = y + "px";
+}
+
+noButton.addEventListener("mouseenter", () => {
+    if (running) moveButton();
+});
+
+noButton.addEventListener("touchstart", (event) => {
+    if (running) {
+        event.preventDefault();
+        moveButton();
+    }
+}, { passive: false });
+
+function forgive() {
+
+    document.querySelector("h1").textContent =
+    "ممنونم مبینا";
+
+    document.getElementById("message").textContent =
+    "ممنون که بخشیدی. این بخشیدنت برام ارزشمنده. امیدوارم همیشه لبخند روی لبت باشه.";
+
+    document.getElementById("buttons").innerHTML = "";
+
+    document.getElementById("counter").textContent = "";
+}
+
+</script>
+
+</body>
+</html>
